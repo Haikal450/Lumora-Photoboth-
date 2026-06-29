@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lumora Photoboth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --cream:#FFF6EC;
+  --ink:#2D1B4E;
+  --bubblegum:#FF6FA5;
+  --grape:#8C5CF6;
+  --tangerine:#FFA53D;
+  --mint:#3FC7A6;
+  --paper:#FFFFFF;
+  --shadow: rgba(45,27,78,0.18);
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(140,92,246,0.10) 0, transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(255,111,165,0.12) 0, transparent 45%),
+    var(--cream);
+  font-family:'Quicksand', sans-serif;
+  color:var(--ink);
+  display:flex;
+  justify-content:center;
+  padding:28px 14px 50px;
+}
+h1,h2,h3,.display{font-family:'Fredoka', sans-serif;}
+button{font-family:inherit; cursor:pointer;}
+.mono{font-family:'Space Mono', monospace;}
+
+/* ============ CABINET (signature booth shell) ============ */
+.cabinet{
+  width:100%;
+  max-width:520px;
+  background:var(--paper);
+  border-radius:32px;
+  box-shadow: 0 24px 60px var(--shadow), 0 2px 0 rgba(255,255,255,0.6) inset;
+  overflow:hidden;
+  position:relative;
+}
+.curtain{
+  background:var(--bubblegum);
+  height:68px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.curtain::after{
+  content:'';
+  position:absolute; left:0; right:0; bottom:-15px; height:30px;
+  background-image: radial-gradient(circle at 15px 0, transparent 15px, var(--bubblegum) 15.5px);
+  background-size: 30px 30px;
+  background-repeat: repeat-x;
+}
+.curtain .wordmark{
+  color:#fff;
+  font-family:'Fredoka', sans-serif;
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:0.5px;
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.curtain .wordmark em{
+  font-family:'Quicksand', sans-serif;
+  font-style:italic;
+  font-weight:600;
+  font-size:13px;
+  opacity:0.92;
+}
+.cabinet-body{
+  display:flex;
+  padding:30px 18px 6px 10px;
+  gap:10px;
+}
+.sprocket-rail{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  padding-top:6px;
+  flex:0 0 30px;
+}
+.sprocket-rail .hole{
+  width:14px;height:14px;border-radius:50%;
+  background:#EFE7F8;
+  transition: all .25s ease;
+}
+.sprocket-rail .hole.active{
+  background:var(--grape);
+  box-shadow:0 0 0 4px rgba(140,92,246,0.18);
+}
+.sprocket-rail .hole.done{ background:var(--mint); }
+.main-panel{ flex:1; min-width:0; }
+
+.screen{ display:none; flex-direction:column; gap:18px; animation: fadein .35s ease; }
+.screen.active{ display:flex; }
+@keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+.action-row{
+  display:flex; gap:10px; padding:18px 22px 26px;
+}
+.btn{
+  border:none; border-radius:16px; padding:14px 18px;
+  font-weight:600; font-size:15px; font-family:'Fredoka', sans-serif;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:active{ transform:scale(0.96); }
+.btn-primary{ background:var(--grape); color:#fff; box-shadow:0 8px 18px rgba(140,92,246,0.35); flex:1; }
+.btn-secondary{ background:#F1ECFB; color:var(--ink); }
+.btn-ghost{ background:transparent; color:var(--ink); opacity:0.6; padding:14px 10px; }
+.btn:disabled{ opacity:0.45; pointer-events:none; }
+.btn-block{ width:100%; }
+.btn[data-loading="1"] .btn-label{ opacity:0; }
+.btn[data-loading="1"]{ position:relative; }
+.btn .spinner{ display:none; position:absolute; inset:0; align-items:center; justify-content:center; }
+.btn[data-loading="1"] .spinner{ display:flex; }
+.spin{ width:18px;height:18px;border-radius:50%; border:2.5px solid rgba(255,255,255,0.4); border-top-color:#fff; animation:spin .7s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+@media (max-width:380px){
+  .curtain .wordmark{ font-size:18px; }
+}
+
+/* ============ WELCOME ============ */
+.mascot-wrap{ display:flex; justify-content:center; padding-top:6px; }
+
+/* ============ SETUP ============ */
+.step-title{ font-size:15px; margin:0 0 10px; }
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{
+  border:2px solid #EFE7F8; background:#fff; color:var(--ink);
+  border-radius:14px; padding:9px 14px; font-weight:600; font-size:13.5px;
+  display:flex; align-items:center; gap:6px;
+}
+.chip.is-selected{ border-color:var(--grape); background:#F1ECFB; }
+.chip canvas{ display:block; border-radius:6px; background:var(--grape); }
+
+.tab-row{ display:flex; gap:6px; margin-bottom:10px; }
+.tab{
+  border:none; background:#F6F3FC; color:var(--ink); opacity:0.55;
+  border-radius:999px; padding:7px 14px; font-weight:600; font-size:13px;
+}
+.tab.is-active{ background:var(--ink); color:#fff; opacity:1; }
+
+.frame-grid{
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;
+  max-height:300px; overflow-y:auto; padding:2px;
+}
+.frame-tile{
+  border:2px solid #EFE7F8; border-radius:14px; padding:6px; background:#fff;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.frame-tile.is-selected{ border-color:var(--bubblegum); box-shadow:0 0 0 3px rgba(255,111,165,0.18); }
+.frame-tile canvas{ width:100%; border-radius:8px; display:block; }
+.frame-tile span{ font-size:10.5px; font-weight:600; text-align:center; line-height:1.2; }
+
+.video-preview-wrap{
+  position:relative; border-radius:18px; overflow:hidden; background:#15102A;
+  aspect-ratio:1/1; max-width:220px; margin:0 auto 12px;
+}
+.video-preview-wrap video{
+  width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block;
+}
+.cam-error{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:8px; background:#15102A; color:#fff; text-align:center; padding:14px;
+}
+.cam-error.hidden{ display:none; }
+.cam-error p{ margin:0; font-size:12.5px; opacity:0.8; }
+
+/* ============ CAMERA ============ */
+.cam-stage{
+  position:relative; border-radius:20px; overflow:hidden; background:#15102A;
+  aspect-ratio:1/1; max-width:320px; margin:0 auto;
+}
+.cam-stage video{
+  width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block;
+}
+.countdown-overlay{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background:rgba(21,16,42,0.25);
+}
+.countdown-overlay.hidden{ display:none; }
+.countdown-overlay span{
+  font-family:'Space Mono', monospace; font-weight:700; font-size:64px; color:#fff;
+  animation: pop .5s ease;
+}
+@keyframes pop{ from{ transform:scale(0.5); opacity:0; } to{ transform:scale(1); opacity:1; } }
+.flash-overlay{
+  position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none;
+}
+.flash-overlay.flashing{ animation: flash .35s ease; }
+@keyframes flash{ 0%{opacity:0.9;} 100%{opacity:0;} }
+.shot-progress{
+  position:absolute; left:10px; top:10px; background:rgba(21,16,42,0.55); color:#fff;
+  padding:5px 10px; border-radius:999px; font-size:12px;
+}
+.slot-preview{
+  display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:0 10px;
+}
+.slot-preview .slot{
+  width:46px; height:46px; border-radius:8px; border:2px dashed #D9CCF5;
+  background:#F8F5FE; display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:var(--grape); overflow:hidden;
+}
+.slot-preview .slot img{ width:100%; height:100%; object-fit:cover; }
+.slot-preview .slot.filled{ border-style:solid; border-color:var(--mint); }
+.hint-text{ text-align:center; opacity:0.6; font-size:13px; margin:0; }
+
+/* ============ RESULT ============ */
+.print-slot{
+  display:flex; justify-content:center; overflow:hidden; padding:6px 0 10px;
+}
+.print-slot img{
+  max-width:78%; border-radius:10px; box-shadow:0 14px 30px var(--shadow);
+  animation: print-out .7s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes print-out{
+  from{ transform:translateY(-120%); opacity:0; }
+  60%{ transform:translateY(6%); opacity:1; }
+  to{ transform:translateY(0); }
+}
+.confetti-layer{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.confetti-piece{
+  position:absolute; top:-10px; width:8px; height:14px; border-radius:2px;
+  animation: confetti-fall 1.6s ease-in forwards;
+}
+@keyframes confetti-fall{
+  to{ transform: translateY(420px) rotate(380deg); opacity:0; }
+}
+.result-actions{
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 4px;
+}
+.result-actions .btn{ font-size:13.5px; padding:12px 10px; }
+.qr-note{ text-align:center; font-size:11px; opacity:0.5; margin:-4px 0 0; }
+
+/* ============ QR MODAL ============ */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(21,16,42,0.55); display:flex;
+  align-items:center; justify-content:center; padding:20px; z-index:50;
+}
+.modal-overlay.hidden{ display:none; }
+.modal-card{
+  background:#fff; border-radius:22px; padding:24px; max-width:300px; width:100%;
+  text-align:center; position:relative;
+}
+.modal-close{
+  position:absolute; top:14px; right:14px; border:none; background:#F6F3FC;
+  border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+}
+.qr-box{ display:flex; justify-content:center; padding:14px 0; min-height:180px; align-items:center; }
+.qr-status{ font-size:11.5px; opacity:0.6; margin:0; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="cabinet" id="cabinet">
+  <div class="curtain">
+    <span class="wordmark">Lumora <em>Photoboth</em></span>
+  </div>
+  <div class="cabinet-body">
+    <div class="sprocket-rail" id="sprocketRail">
+      <span class="hole" data-step="0"></span>
+      <span class="hole" data-step="1"></span>
+      <span class="hole" data-step="2"></span>
+      <span class="hole" data-step="3"></span>
+    </div>
+    <div class="main-panel" id="mainPanel">
+
+      <!-- ===== WELCOME ===== -->
+      <section class="screen active" id="scr-welcome">
+        <div class="mascot-wrap">
+          <svg viewBox="0 0 160 140" width="140" height="122">
+            <ellipse cx="80" cy="118" rx="52" ry="10" fill="rgba(45,27,78,0.08)"/>
+            <rect x="22" y="38" width="116" height="76" rx="20" fill="#8C5CF6"/>
+            <rect x="22" y="38" width="116" height="76" rx="20" fill="none" stroke="#2D1B4E" stroke-width="3"/>
+            <rect x="58" y="20" width="44" height="22" rx="8" fill="#8C5CF6" stroke="#2D1B4E" stroke-width="3"/>
+            <circle cx="80" cy="80" r="30" fill="#FFF6EC" stroke="#2D1B4E" stroke-width="3"/>
+            <circle cx="80" cy="80" r="20" fill="#FF6FA5" stroke="#2D1B4E" stroke-width="3"/>
+            <circle cx="71" cy="71" r="6" fill="#fff" opacity="0.85"/>
+            <circle cx="36" cy="52" r="5" fill="#FFA53D"/>
+            <path d="M64 80 q16 14 32 0" stroke="#2D1B4E" stroke-width="0" fill="none"/>
+          </svg>
+        </div>
+        <h1 style="text-align:center;margin:0;font-size:24px;">Yuk, mejeng dulu! 🎬</h1>
+        <p style="text-align:center;margin:0;opacity:0.7;line-height:1.5;">
+          Pilih frame, susunan kolase, sama filter kameranya — terus jepret bareng kru kamu di Lumora Photoboth.
+        </p>
+      </section>
+
+      <!-- ===== SETUP ===== -->
+      <section class="screen" id="scr-setup">
+        <div>
+          <h3 class="step-title">1. Mau berapa foto?</h3>
+          <div class="chip-row" id="countChips"></div>
+        </div>
+        <div>
+          <h3 class="step-title">2. Susunan kolasenya gimana?</h3>
+          <div class="chip-row" id="layoutChips"></div>
+        </div>
+        <div>
+          <h3 class="step-title">3. Pilih frame</h3>
+          <div class="tab-row" id="frameTabs"></div>
+          <div class="frame-grid" id="frameGrid"></div>
+        </div>
+        <div>
+          <h3 class="step-title">4. Filter kamera</h3>
+          <div class="video-preview-wrap">
+            <video id="liveVideo" autoplay muted playsinline></video>
+            <div class="cam-error hidden" id="camError">
+              <span data-lucide="camera-off"></span>
+              <p>Kamera belum diizinkan.</p>
+              <button class="btn btn-secondary" id="btnRetryCam" type="button">Coba Lagi</button>
+            </div>
+          </div>
+          <div class="chip-row" id="filterChips"></div>
+        </div>
+      </section>
+
+      <!-- ===== CAMERA / CAPTURE ===== -->
+      <section class="screen" id="scr-camera">
+        <div class="cam-stage">
+          <video id="liveVideo2" autoplay muted playsinline></video>
+          <div class="countdown-overlay hidden" id="countdownOverlay"><span id="countdownNum">3</span></div>
+          <div class="flash-overlay" id="flashOverlay"></div>
+          <div class="shot-progress mono" id="shotProgress">Foto 1 / 4</div>
+        </div>
+        <div class="slot-preview" id="slotPreview"></div>
+        <p class="hint-text" id="captureHint">Siap-siap senyum, jepret otomatis ya~</p>
+      </section>
+
+      <!-- ===== RESULT ===== -->
+      <section class="screen" id="scr-result">
+        <div class="print-slot">
+          <img id="resultImg" alt="Hasil Lumora Photoboth">
+        </div>
+        <div id="confettiLayer" class="confetti-layer"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- per-screen action buttons -->
+  <div class="action-row" id="actionRow"></div>
+</div>
+
+<!-- ===== QR MODAL ===== -->
+<div class="modal-overlay hidden" id="qrModal">
+  <div class="modal-card">
+    <button class="modal-close" id="btnCloseQR" type="button"><span data-lucide="x"></span></button>
+    <h3 style="margin-top:0;">Scan buat Download</h3>
+    <div id="qrCodeContainer" class="qr-box"></div>
+    <p class="qr-status mono" id="qrStatusText">Menyiapkan...</p>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   LUMORA PHOTOBOTH — app.js
+   ========================================================= */
+
+/* ---- Konfigurasi storage buat fitur QR (opsional) ----
+   QR code butuh URL publik buat di-scan, jadi gambar perlu
+   di-upload dulu. Isi 3 baris ini pakai project Supabase kamu
+   (Storage > buat bucket PUBLIC dulu) biar tombol "Buat QR Code" aktif.
+   Kalau dikosongin, fitur download foto/GIF tetap jalan normal,
+   cuma tombol QR akan ngasih info supaya isi config ini. */
+const SUPABASE_CONFIG = {
+  url: '',          // contoh: 'https://xxxxx.supabase.co'
+  anonKey: '',       // anon public key dari Supabase
+  bucket: 'lumora-photobooth'
+};
+
+/* ---------------- Util ---------------- */
+function hexToRgba(hex, alpha){
+  const h = hex.replace('#','');
+  const r = parseInt(h.substring(0,2),16), g = parseInt(h.substring(2,4),16), b = parseInt(h.substring(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+function rr(ctx,x,y,w,h,r){
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); return; }
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function heartPath(ctx,cx,cy,s){
+  ctx.beginPath();
+  ctx.moveTo(cx,cy+s*0.3);
+  ctx.bezierCurveTo(cx-s, cy-s*0.6, cx-s*0.5, cy-s*1.3, cx, cy-s*0.5);
+  ctx.bezierCurveTo(cx+s*0.5, cy-s*1.3, cx+s, cy-s*0.6, cx, cy+s*0.3);
+  ctx.closePath();
+}
+function starPath(ctx,cx,cy,r){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const ang = Math.PI/5*i - Math.PI/2;
+    const rad = i%2===0? r : r*0.45;
+    const x=cx+rad*Math.cos(ang), y=cy+rad*Math.sin(ang);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+}
+function flowerPath(ctx,cx,cy,r,petal,center){
+  for(let i=0;i<5;i++){
+    const ang = Math.PI*2/5*i;
+    const px=cx+r*0.8*Math.cos(ang), py=cy+r*0.8*Math.sin(ang);
+    ctx.beginPath(); ctx.arc(px,py,r*0.55,0,Math.PI*2); ctx.fillStyle=petal; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.4,0,Math.PI*2); ctx.fillStyle=center; ctx.fill();
+}
+function delay(ms){ return new Promise(res=>setTimeout(res,ms)); }
+
+/* footer (logo + tanggal) dipakai banyak frame */
+const FOOT_H = 130;
+function drawFooterBar(ctx,W,H,opts={}){
+  const {barColor='#ffffff', textColor='#2D1B4E', accent='#FF6FA5'} = opts;
+  const y = H-FOOT_H;
+  ctx.fillStyle=barColor; ctx.fillRect(0,y,W,FOOT_H);
+  ctx.textAlign='center';
+  ctx.font="600 30px 'Fredoka', sans-serif"; ctx.fillStyle=textColor;
+  ctx.fillText('Lumora', W/2-2, y+54);
+  ctx.font="italic 500 19px 'Quicksand', sans-serif"; ctx.fillStyle=accent;
+  ctx.fillText('Photoboth', W/2, y+80);
+  const d=new Date();
+  const stamp = d.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'})+'  '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  ctx.font="13px 'Space Mono', monospace"; ctx.fillStyle=textColor; ctx.globalAlpha=0.55;
+  ctx.fillText(stamp, W/2, y+106);
+  ctx.globalAlpha=1;
+}
+
+/* ---------------- FRAME DEFINITIONS ----------------
+   tiap frame: bg(ctx,W,H) -> mat opsional(ctx,W,H,slots) -> [foto digambar] -> fg(ctx,W,H,slots) */
+const FRAME_DEFS = {
+  'pastel-hearts':{ name:'Pastel Hearts', category:'lucu',
+    bg(ctx,W,H){ const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#FFE3EF'); g.addColorStop(1,'#FFF6EC'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); },
+    mat(ctx,W,H,slots){ slots.forEach(s=>{ rr(ctx,s.x-8,s.y-8,s.w+16,s.h+16,18); ctx.save(); ctx.shadowColor='rgba(45,27,78,0.18)'; ctx.shadowBlur=14; ctx.fillStyle='#fff'; ctx.fill(); ctx.restore(); }); },
+    fg(ctx,W,H,slots){
+      ctx.save(); rr(ctx,16,16,W-32,H-32,26); ctx.setLineDash([10,8]); ctx.lineWidth=4; ctx.strokeStyle='#FF6FA5'; ctx.stroke(); ctx.restore();
+      [[40,38,14,'#FF6FA5'],[W-40,38,10,'#FFA53D'],[36,H-FOOT_H-22,11,'#FFA53D'],[W-36,H-FOOT_H-22,14,'#FF6FA5'],[W/2,26,9,'#8C5CF6']]
+        .forEach(([x,y,size,c])=>{ heartPath(ctx,x,y,size); ctx.fillStyle=c; ctx.fill(); });
+      drawFooterBar(ctx,W,H,{barColor:'#fff', textColor:'#2D1B4E', accent:'#FF6FA5'});
+    }
+  },
+  'polkadot-pop':{ name:'Polkadot Pop', category:'lucu',
+    bg(ctx,W,H){
+      ctx.fillStyle='#FFA53D'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='rgba(255,246,236,0.55)';
+      let row=0;
+      for(let y=20;y<H;y+=34){ const off=row%2?14:32; for(let x=off;x<W;x+=34){ ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill(); } row++; }
+    },
+    mat(ctx,W,H,slots){ slots.forEach(s=>{ rr(ctx,s.x-6,s.y-6,s.w+12,s.h+12,16); ctx.fillStyle='#FFF6EC'; ctx.fill(); }); },
+    fg(ctx,W,H,slots){
+      ctx.lineWidth=10; rr(ctx,5,5,W-10,H-10,30); ctx.strokeStyle='#FFF6EC'; ctx.stroke();
+      starPath(ctx,W-46,46,16); ctx.fillStyle='#fff'; ctx.fill();
+      drawFooterBar(ctx,W,H,{barColor:'#FFF6EC', textColor:'#2D1B4E', accent:'#FFA53D'});
+    }
+  },
+  'bear-ears':{ name:'Bear Ears', category:'lucu',
+    bg(ctx,W,H){ ctx.fillStyle='#FFF6EC'; ctx.fillRect(0,0,W,H); },
+    fg(ctx,W,H,slots){
+      [[W*0.22,46],[W*0.78,46]].forEach(([x,y])=>{
+        ctx.beginPath(); ctx.arc(x,y,38,0,Math.PI*2); ctx.fillStyle='#8C5CF6'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x,y,18,0,Math.PI*2); ctx.fillStyle='#FFD9EC'; ctx.fill();
+      });
+      ctx.lineWidth=3; rr(ctx,18,18,W-36,H-36,28); ctx.strokeStyle='#8C5CF6'; ctx.stroke();
+      [[34,H-FOOT_H-20],[W-34,H-FOOT_H-20]].forEach(([x,y])=>{ ctx.beginPath(); ctx.arc(x,y,13,0,Math.PI*2); ctx.fillStyle='rgba(255,111,165,0.35)'; ctx.fill(); });
+      drawFooterBar(ctx,W,H,{barColor:'#F1E9FF', textColor:'#2D1B4E', accent:'#8C5CF6'});
+    }
+  },
+  'flower-power':{ name:'Flower Power', category:'lucu',
+    bg(ctx,W,H){ const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#E3FBF3'); g.addColorStop(1,'#FFF6EC'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); },
+    mat(ctx,W,H,slots){ slots.forEach(s=>{ rr(ctx,s.x-7,s.y-7,s.w+14,s.h+14,16); ctx.fillStyle='#fff'; ctx.fill(); }); },
+    fg(ctx,W,H,slots){
+      [[28,86],[W-28,86],[28,H-FOOT_H-56],[W-28,H-FOOT_H-56]].forEach(([x,y])=>flowerPath(ctx,x,y,14,'#3FC7A6','#FFA53D'));
+      ctx.save(); ctx.setLineDash([2,6]); ctx.lineWidth=3; rr(ctx,16,16,W-32,H-32,24); ctx.strokeStyle='#3FC7A6'; ctx.stroke(); ctx.restore();
+      drawFooterBar(ctx,W,H,{barColor:'#fff', textColor:'#2D1B4E', accent:'#3FC7A6'});
+    }
+  },
+  'bubble-stickers':{ name:'Bubble Stickers', category:'lucu',
+    bg(ctx,W,H){ const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#E7F2FF'); g.addColorStop(1,'#FFF6EC'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); },
+    mat(ctx,W,H,slots){ slots.forEach(s=>{ rr(ctx,s.x-6,s.y-6,s.w+12,s.h+12,16); ctx.fillStyle='#fff'; ctx.fill(); }); },
+    fg(ctx,W,H,slots){
+      [[34,46,15],[W-34,46,11],[34,H-FOOT_H-30,11],[W-34,H-FOOT_H-30,17]].forEach(([x,y,r])=>{
+        ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle='rgba(90,169,255,0.5)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(x-r*0.3,y-r*0.3,r*0.3,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.85)'; ctx.fill();
+      });
+      if(slots[0]){ ctx.beginPath(); ctx.arc(slots[0].x+slots[0].w-12, slots[0].y+12, 13,0,Math.PI*2); ctx.fillStyle='rgba(255,111,165,0.55)'; ctx.fill(); }
+      drawFooterBar(ctx,W,H,{barColor:'#fff', textColor:'#2D1B4E', accent:'#5AA9FF'});
+    }
+  },
+  'neon-vibes':{ name:'Neon Vibes', category:'keren',
+    bg(ctx,W,H){ ctx.fillStyle='#15102A'; ctx.fillRect(0,0,W,H); },
+    fg(ctx,W,H,slots){
+      ctx.save(); ctx.shadowBlur=18; ctx.lineWidth=4;
+      ctx.shadowColor='#FF2EA6'; ctx.strokeStyle='#FF2EA6'; rr(ctx,14,14,W-28,H-28,22); ctx.stroke();
+      ctx.shadowColor='#3FC7A6'; ctx.strokeStyle='#3FC7A6'; rr(ctx,22,22,W-44,H-44,18); ctx.stroke();
+      ctx.restore();
+      const cl=18;
+      [[26,26,1,1],[W-26,26,-1,1],[26,H-FOOT_H-26,1,-1],[W-26,H-FOOT_H-26,-1,-1]].forEach(([x,y,dx,dy])=>{
+        ctx.strokeStyle='#8C5CF6'; ctx.lineWidth=4; ctx.beginPath();
+        ctx.moveTo(x,y+cl*dy); ctx.lineTo(x,y); ctx.lineTo(x+cl*dx,y); ctx.stroke();
+      });
+      ctx.fillStyle='#15102A'; ctx.fillRect(0,H-FOOT_H,W,FOOT_H);
+      ctx.textAlign='center';
+      ctx.save(); ctx.shadowColor='#FF2EA6'; ctx.shadowBlur=10;
+      ctx.font="600 30px 'Fredoka', sans-serif"; ctx.fillStyle='#fff'; ctx.fillText('Lumora', W/2,H-FOOT_H+54);
+      ctx.restore();
+      ctx.font="italic 500 18px 'Quicksand'"; ctx.fillStyle='#3FC7A6'; ctx.fillText('Photoboth', W/2, H-FOOT_H+80);
+      ctx.font="13px 'Space Mono'"; ctx.fillStyle='rgba(255,255,255,0.5)';
+      ctx.fillText(new Date().toLocaleDateString('id-ID'), W/2, H-FOOT_H+106);
+    }
+  },
+  'street-grit':{ name:'Street Grit', category:'keren',
+    bg(ctx,W,H){
+      ctx.fillStyle='#231C2E'; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=2;
+      for(let i=-H;i<W;i+=18){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i+H,H); ctx.stroke(); }
+    },
+    fg(ctx,W,H,slots){
+      ctx.lineWidth=8; ctx.strokeStyle='#fff'; rr(ctx,10,12,W-22,H-26,4); ctx.stroke();
+      ctx.save(); ctx.fillStyle='#FFA53D'; ctx.translate(W-66,38); ctx.rotate(-0.5); ctx.fillRect(-60,-10,120,20); ctx.restore();
+      drawFooterBar(ctx,W,H,{barColor:'#000', textColor:'#fff', accent:'#FFA53D'});
+    }
+  },
+  'holo-wave':{ name:'Holo Wave', category:'keren',
+    bg(ctx,W,H){
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+      const colors=['#FF6FA5','#8C5CF6','#3FC7A6','#FFA53D']; let idx=0;
+      ctx.save(); ctx.globalAlpha=0.16;
+      for(let x=-H;x<W+H;x+=46){ ctx.fillStyle=colors[idx%colors.length]; idx++; ctx.save(); ctx.translate(x,0); ctx.rotate(0.4); ctx.fillRect(0,-50,26,H+100); ctx.restore(); }
+      ctx.restore();
+    },
+    fg(ctx,W,H,slots){
+      ctx.lineWidth=4; ctx.strokeStyle='#fff'; rr(ctx,10,10,W-20,H-20,24); ctx.stroke();
+      drawFooterBar(ctx,W,H,{barColor:'#fff', textColor:'#2D1B4E', accent:'#8C5CF6'});
+    }
+  },
+  'midnight-chrome':{ name:'Midnight Chrome', category:'keren',
+    bg(ctx,W,H){ ctx.fillStyle='#1B2340'; ctx.fillRect(0,0,W,H); },
+    fg(ctx,W,H,slots){
+      ctx.strokeStyle='#B9C2D0'; ctx.lineWidth=3; const cl=26;
+      [[20,20,1,1],[W-20,20,-1,1],[20,H-FOOT_H-20,1,-1],[W-20,H-FOOT_H-20,-1,-1]].forEach(([x,y,dx,dy])=>{
+        ctx.beginPath(); ctx.moveTo(x,y+cl*dy); ctx.lineTo(x,y); ctx.lineTo(x+cl*dx,y); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(W-40,H-FOOT_H+20,6,0,Math.PI*2); ctx.fillStyle='#FF4D6D'; ctx.fill();
+      drawFooterBar(ctx,W,H,{barColor:'#1B2340', textColor:'#fff', accent:'#B9C2D0'});
+    }
+  },
+  'clean-frame':{ name:'Clean Frame', category:'minimal',
+    bg(ctx,W,H){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); },
+    fg(ctx,W,H,slots){
+      ctx.lineWidth=2; ctx.strokeStyle='#2D1B4E'; rr(ctx,12,12,W-24,H-24,4); ctx.stroke();
+      drawFooterBar(ctx,W,H,{barColor:'#fff', textColor:'#2D1B4E', accent:'#2D1B4E'});
+    }
+  },
+  'color-block':{ name:'Color Block', category:'minimal',
+    bg(ctx,W,H){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); },
+    fg(ctx,W,H,slots){
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(110,0); ctx.lineTo(0,110); ctx.closePath(); ctx.fillStyle='#8C5CF6'; ctx.fill();
+      ctx.lineWidth=2; ctx.strokeStyle='#2D1B4E'; rr(ctx,10,10,W-20,H-20,2); ctx.stroke();
+      drawFooterBar(ctx,W,H,{barColor:'#fff', textColor:'#2D1B4E', accent:'#8C5CF6'});
+    }
+  },
+  'film-strip':{ name:'Film Strip', category:'minimal',
+    bg(ctx,W,H){ ctx.fillStyle='#0C0C0C'; ctx.fillRect(0,0,W,H); },
+    fg(ctx,W,H,slots){
+      ctx.fillStyle='#FFF6EC';
+      for(let y=30;y<H-FOOT_H;y+=34){ rr(ctx,12,y,16,20,4); ctx.fill(); rr(ctx,W-28,y,16,20,4); ctx.fill(); }
+      ctx.fillStyle='#0C0C0C'; ctx.fillRect(0,H-FOOT_H,W,FOOT_H);
+      ctx.textAlign='center';
+      ctx.font="600 26px 'Fredoka'"; ctx.fillStyle='#fff'; ctx.fillText('LUMORA · PHOTOBOTH', W/2, H-FOOT_H+62);
+      ctx.font="13px 'Space Mono'"; ctx.fillStyle='rgba(255,255,255,0.5)';
+      ctx.fillText('EXP '+String(slots.length).padStart(2,'0')+' · '+new Date().toLocaleDateString('id-ID'), W/2, H-FOOT_H+98);
+    }
+  }
+};
+const FRAME_CATEGORIES = [
+  {id:'lucu', label:'Lucu'},
+  {id:'keren', label:'Keren'},
+  {id:'minimal', label:'Minimal'}
+];
+
+/* ---------------- FILTERS ---------------- */
+const FILTERS = [
+  {id:'normal', label:'Normal', emoji:'⚪', css:'none'},
+  {id:'bw', label:'Hitam Putih', emoji:'🩶', css:'grayscale(1) contrast(1.05)'},
+  {id:'sepia', label:'Sepia', emoji:'🍯', css:'sepia(0.65) contrast(1.05) brightness(1.03)'},
+  {id:'vintage', label:'Vintage', emoji:'🎞️', css:'sepia(0.3) saturate(0.75) contrast(0.95) brightness(1.05)', tint:{color:'#3A2E1A',alpha:0.08,blend:'multiply'}},
+  {id:'vivid', label:'Vivid', emoji:'✨', css:'saturate(1.6) contrast(1.12) brightness(1.04)'},
+  {id:'dreamy', label:'Dreamy', emoji:'🌸', css:'brightness(1.08) contrast(0.92) saturate(1.05)', tint:{color:'#FF8FC0',alpha:0.12,blend:'overlay'}},
+  {id:'cool', label:'Cool Blue', emoji:'💙', css:'saturate(1.15) brightness(1.03)', tint:{color:'#4F7BFF',alpha:0.12,blend:'overlay'}},
+  {id:'noir', label:'Noir', emoji:'🌑', css:'grayscale(1) contrast(1.3) brightness(0.95)', vignette:true}
+];
+
+/* ---------------- LAYOUTS ---------------- */
+const LAYOUTS_BY_COUNT = {
+  1:[{id:'single', label:'Satu Foto'}],
+  2:[{id:'strip-v', label:'Strip Tegak'},{id:'strip-h', label:'Strip Samping'}],
+  3:[{id:'strip-v', label:'Strip Tegak'},{id:'strip-h', label:'Strip Samping'}],
+  4:[{id:'strip-v', label:'Strip Klasik'},{id:'grid-2x2', label:'Grid 2×2'}],
+  6:[{id:'strip-v', label:'Strip Panjang'},{id:'grid-2x3', label:'Grid 2×3'},{id:'grid-3x2', label:'Grid 3×2'}]
+};
+function getGeometry(count, layoutId){
+  const GAP=24;
+  const SLOT = count===6 ? 320 : 420;
+  let cols,rows;
+  switch(layoutId){
+    case 'single': cols=1; rows=1; break;
+    case 'strip-v': cols=1; rows=count; break;
+    case 'strip-h': cols=count; rows=1; break;
+    case 'grid-2x2': cols=2; rows=2; break;
+    case 'grid-2x3': cols=2; rows=3; break;
+    case 'grid-3x2': cols=3; rows=2; break;
+    default: cols=1; rows=count;
+  }
+  const contentW = cols*SLOT + (cols-1)*GAP;
+  const contentH = rows*SLOT + (rows-1)*GAP;
+  const slots=[];
+  for(let i=0;i<count;i++){
+    const r=Math.floor(i/cols), c=i%cols;
+    slots.push({x:c*(SLOT+GAP), y:r*(SLOT+GAP), w:SLOT, h:SLOT});
+  }
+  return {SLOT,GAP,cols,rows,contentW,contentH,slots};
+}
+</script>
+
+<script>
+/* ---------------- STATE ---------------- */
+const STATE = {
+  count:4, layoutId:'strip-v', frameId:'pastel-hearts', filterId:'normal',
+  frameCat:'lucu', stream:null, shots:[], finalCanvas:null, busy:false
+};
+const CAPTURE_SIZE = 480;
+const SCREEN_ORDER = ['welcome','setup','camera','result'];
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+/* ---------------- SCREEN NAV ---------------- */
+function goScreen(name){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#scr-'+name).classList.add('active');
+  const step = SCREEN_ORDER.indexOf(name);
+  $$('#sprocketRail .hole').forEach((h,i)=>{
+    h.classList.toggle('active', i===step);
+    h.classList.toggle('done', i<step);
+  });
+  renderActionRow(name);
+  if(name==='setup') attachStream($('#liveVideo'));
+  if(name==='camera') attachStream($('#liveVideo2'));
+  window.lucide && lucide.createIcons();
+}
+
+function renderActionRow(name){
+  const row = $('#actionRow');
+  if(name==='welcome'){
+    row.innerHTML = `<button class="btn btn-primary btn-block" id="btnStart" type="button">Mulai Sesi 🎬</button>`;
+    $('#btnStart').onclick = ()=>goScreen('setup');
+  } else if(name==='setup'){
+    row.innerHTML = `
+      <button class="btn btn-ghost" id="btnBackWelcome" type="button"><span data-lucide="chevron-left"></span></button>
+      <button class="btn btn-primary btn-block" id="btnToCamera" type="button">Mulai Jepret! 📸</button>`;
+    $('#btnBackWelcome').onclick = ()=>goScreen('welcome');
+    $('#btnToCamera').onclick = startCaptureSession;
+  } else if(name==='camera'){
+    row.innerHTML = `<button class="btn btn-secondary btn-block" id="btnCancelCapture" type="button">Batal, Atur Ulang</button>`;
+    $('#btnCancelCapture').onclick = ()=>{ STATE.shots=[]; goScreen('setup'); };
+  } else if(name==='result'){
+    row.innerHTML = `
+      <div style="width:100%;">
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btnDownloadImg" type="button"><span data-lucide="download"></span><span class="btn-label">Download Foto</span></button>
+          <button class="btn btn-secondary" id="btnDownloadGif" type="button" data-loading="0"><span class="spinner"><span class="spin"></span></span><span data-lucide="film"></span><span class="btn-label">Download GIF</span></button>
+          <button class="btn btn-secondary" id="btnShowQR" type="button"><span data-lucide="qr-code"></span><span class="btn-label">QR Download</span></button>
+          <button class="btn btn-secondary" id="btnNewSession" type="button"><span data-lucide="refresh-ccw"></span><span class="btn-label">Sesi Baru</span></button>
+        </div>
+        <p class="qr-note">*Fitur QR perlu storage publik (lihat config di kode)</p>
+      </div>`;
+    $('#btnDownloadImg').onclick = downloadImage;
+    $('#btnDownloadGif').onclick = downloadGif;
+    $('#btnShowQR').onclick = openQrModal;
+    $('#btnNewSession').onclick = ()=>{ STATE.shots=[]; goScreen('setup'); };
+  }
+  window.lucide && lucide.createIcons();
+}
+
+/* ---------------- CAMERA STREAM ---------------- */
+async function ensureStream(){
+  if(STATE.stream) return STATE.stream;
+  try{
+    STATE.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:720}, height:{ideal:720}}, audio:false});
+    $('#camError').classList.add('hidden');
+  }catch(err){
+    $('#camError').classList.remove('hidden');
+    throw err;
+  }
+  return STATE.stream;
+}
+function attachStream(videoEl){
+  if(!videoEl) return;
+  ensureStream().then(stream=>{ videoEl.srcObject = stream; videoEl.play().catch(()=>{}); }).catch(()=>{});
+}
+
+/* ---------------- SETUP RENDER ---------------- */
+function renderCountChips(){
+  const el = $('#countChips'); el.innerHTML='';
+  [1,2,3,4,6].forEach(n=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='chip'+(STATE.count===n?' is-selected':'');
+    b.textContent = n+' Foto';
+    b.onclick=()=>{ STATE.count=n; const opts=LAYOUTS_BY_COUNT[n]; STATE.layoutId=opts[0].id; renderCountChips(); renderLayoutChips(); };
+    el.appendChild(b);
+  });
+}
+function renderLayoutChips(){
+  const el = $('#layoutChips'); el.innerHTML='';
+  LAYOUTS_BY_COUNT[STATE.count].forEach(opt=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='chip'+(STATE.layoutId===opt.id?' is-selected':'');
+    const cv=document.createElement('canvas'); cv.width=34; cv.height=34;
+    b.appendChild(cv);
+    const sp=document.createElement('span'); sp.textContent=opt.label; b.appendChild(sp);
+    b.onclick=()=>{ STATE.layoutId=opt.id; renderLayoutChips(); };
+    el.appendChild(b);
+    renderLayoutThumb(STATE.count, opt.id, cv);
+  });
+}
+function renderLayoutThumb(count, layoutId, canvas){
+  const geo = getGeometry(count, layoutId);
+  const pad=4;
+  const scale = Math.min((canvas.width-pad*2)/geo.contentW, (canvas.height-pad*2)/geo.contentH);
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const offX=(canvas.width-geo.contentW*scale)/2, offY=(canvas.height-geo.contentH*scale)/2;
+  ctx.fillStyle='#fff';
+  geo.slots.forEach(s=>{ rr(ctx, offX+s.x*scale, offY+s.y*scale, s.w*scale, s.h*scale, 2); ctx.fill(); });
+}
+function renderFrameTabs(){
+  const el = $('#frameTabs'); el.innerHTML='';
+  FRAME_CATEGORIES.forEach(cat=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='tab'+(STATE.frameCat===cat.id?' is-active':'');
+    b.textContent=cat.label;
+    b.onclick=()=>{ STATE.frameCat=cat.id; renderFrameTabs(); renderFrameGrid(); };
+    el.appendChild(b);
+  });
+}
+function renderFrameGrid(){
+  const el = $('#frameGrid'); el.innerHTML='';
+  Object.entries(FRAME_DEFS).filter(([id,def])=>def.category===STATE.frameCat).forEach(([id,def])=>{
+    const tile=document.createElement('button');
+    tile.type='button'; tile.className='frame-tile'+(STATE.frameId===id?' is-selected':'');
+    const cv=document.createElement('canvas'); cv.width=160; cv.height=192;
+    tile.appendChild(cv);
+    const sp=document.createElement('span'); sp.textContent=def.name; tile.appendChild(sp);
+    tile.onclick=()=>{ STATE.frameId=id; renderFrameGrid(); };
+    el.appendChild(tile);
+    renderFrameThumb(id, cv);
+  });
+}
+function renderFrameThumb(frameId, outCanvas){
+  const def = FRAME_DEFS[frameId];
+  const W=340, H=410;
+  const off=document.createElement('canvas'); off.width=W; off.height=H;
+  const ctx=off.getContext('2d');
+  def.bg(ctx,W,H);
+  const slot={x:40,y:40,w:260,h:240};
+  if(def.mat) def.mat(ctx,W,H,[slot]);
+  ctx.save(); rr(ctx,slot.x,slot.y,slot.w,slot.h,12); ctx.clip();
+  const g=ctx.createLinearGradient(slot.x,slot.y,slot.x+slot.w,slot.y+slot.h);
+  g.addColorStop(0,'#d3d3d3'); g.addColorStop(1,'#ececec');
+  ctx.fillStyle=g; ctx.fillRect(slot.x,slot.y,slot.w,slot.h);
+  ctx.restore();
+  def.fg(ctx,W,H,[slot]);
+  const octx=outCanvas.getContext('2d');
+  octx.clearRect(0,0,outCanvas.width,outCanvas.height);
+  octx.drawImage(off,0,0,W,H,0,0,outCanvas.width,outCanvas.height);
+}
+function renderFilterChips(){
+  const el = $('#filterChips'); el.innerHTML='';
+  FILTERS.forEach(f=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='chip'+(STATE.filterId===f.id?' is-selected':'');
+    b.innerHTML = `<span>${f.emoji}</span><span>${f.label}</span>`;
+    b.onclick=()=>{ STATE.filterId=f.id; renderFilterChips(); applyLivePreviewFilter(); };
+    el.appendChild(b);
+  });
+}
+function applyLivePreviewFilter(){
+  const f = FILTERS.find(x=>x.id===STATE.filterId);
+  ['#liveVideo','#liveVideo2'].forEach(sel=>{ const v=$(sel); if(v) v.style.filter=f.css; });
+}
+</script>
+
+<script>
+/* ---------------- CAPTURE FLOW ---------------- */
+function renderSlotPreview(){
+  const el = $('#slotPreview'); el.innerHTML='';
+  for(let i=0;i<STATE.count;i++){
+    const d=document.createElement('div'); d.className='slot'; d.dataset.idx=i; d.textContent=(i+1);
+    el.appendChild(d);
+  }
+}
+async function startCaptureSession(){
+  STATE.shots = [];
+  goScreen('camera');
+  renderSlotPreview();
+  await ensureStream().catch(()=>{});
+  applyLivePreviewFilter();
+  await delay(400);
+  for(let i=0;i<STATE.count;i++){
+    $('#shotProgress').textContent = `Foto ${i+1} / ${STATE.count}`;
+    await runCountdown(3);
+    captureShot(i);
+    await delay(550);
+  }
+  $('#captureHint').textContent = 'Lumayan keren! Lagi nyusun fotonya...';
+  await composeFinal();
+  showResult();
+}
+async function runCountdown(n){
+  const overlay = $('#countdownOverlay'), numEl = $('#countdownNum');
+  overlay.classList.remove('hidden');
+  for(let i=n;i>=1;i--){
+    numEl.textContent = i;
+    numEl.style.animation='none'; void numEl.offsetWidth; numEl.style.animation='';
+    await delay(650);
+  }
+  overlay.classList.add('hidden');
+}
+function captureShot(idx){
+  const video = $('#liveVideo2');
+  const vw = video.videoWidth || 480, vh = video.videoHeight || 480;
+  const ssize = Math.min(vw,vh);
+  const sx = (vw-ssize)/2, sy=(vh-ssize)/2;
+  const f = FILTERS.find(x=>x.id===STATE.filterId);
+
+  const off = document.createElement('canvas'); off.width=CAPTURE_SIZE; off.height=CAPTURE_SIZE;
+  const ctx = off.getContext('2d');
+
+  ctx.save();
+  ctx.translate(CAPTURE_SIZE,0); ctx.scale(-1,1);
+  ctx.filter = f.css;
+  ctx.drawImage(video, sx,sy,ssize,ssize, 0,0,CAPTURE_SIZE,CAPTURE_SIZE);
+  ctx.restore();
+
+  if(f.tint){
+    ctx.save();
+    ctx.globalCompositeOperation = f.tint.blend;
+    ctx.fillStyle = hexToRgba(f.tint.color, f.tint.alpha);
+    ctx.fillRect(0,0,CAPTURE_SIZE,CAPTURE_SIZE);
+    ctx.restore();
+  }
+  if(f.vignette){
+    ctx.save();
+    const rg = ctx.createRadialGradient(CAPTURE_SIZE/2,CAPTURE_SIZE/2,CAPTURE_SIZE*0.3, CAPTURE_SIZE/2,CAPTURE_SIZE/2,CAPTURE_SIZE*0.65);
+    rg.addColorStop(0,'rgba(0,0,0,0)'); rg.addColorStop(1,'rgba(0,0,0,0.55)');
+    ctx.globalCompositeOperation='multiply'; ctx.fillStyle=rg;
+    ctx.fillRect(0,0,CAPTURE_SIZE,CAPTURE_SIZE);
+    ctx.restore();
+  }
+
+  STATE.shots.push({canvas:off, dataUrl: off.toDataURL('image/jpeg',0.9)});
+
+  const flash = $('#flashOverlay'); flash.classList.remove('flashing'); void flash.offsetWidth; flash.classList.add('flashing');
+  const slotEl = $(`.slot-preview .slot[data-idx="${idx}"]`);
+  if(slotEl){ slotEl.classList.add('filled'); slotEl.innerHTML=''; const img=document.createElement('img'); img.src=STATE.shots[idx].dataUrl; slotEl.appendChild(img); }
+}
+
+/* ---------------- COMPOSE FINAL ---------------- */
+async function composeFinal(){
+  try{
+    await document.fonts.load("600 30px Fredoka");
+    await document.fonts.load("italic 500 19px Quicksand");
+    await document.fonts.load("13px 'Space Mono'");
+  }catch(e){}
+  const geo = getGeometry(STATE.count, STATE.layoutId);
+  const TOP=56, SIDE=44;
+  const W = geo.contentW + SIDE*2;
+  const H = TOP + geo.contentH + FOOT_H;
+  const canvas = document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  const ctx = canvas.getContext('2d');
+  const frame = FRAME_DEFS[STATE.frameId];
+  frame.bg(ctx,W,H);
+  const absSlots = geo.slots.map(s=>({x:s.x+SIDE, y:s.y+TOP, w:s.w, h:s.h}));
+  if(frame.mat) frame.mat(ctx,W,H,absSlots);
+  absSlots.forEach((s,i)=>{
+    ctx.save();
+    rr(ctx,s.x,s.y,s.w,s.h,14); ctx.clip();
+    ctx.drawImage(STATE.shots[i].canvas, s.x,s.y,s.w,s.h);
+    ctx.restore();
+  });
+  frame.fg(ctx,W,H,absSlots);
+  STATE.finalCanvas = canvas;
+}
+
+/* ---------------- RESULT SCREEN ---------------- */
+function showResult(){
+  $('#resultImg').src = STATE.finalCanvas.toDataURL('image/png');
+  goScreen('result');
+  spawnConfetti();
+}
+function spawnConfetti(){
+  const layer = $('#confettiLayer'); layer.innerHTML='';
+  const colors=['#FF6FA5','#8C5CF6','#3FC7A6','#FFA53D'];
+  for(let i=0;i<22;i++){
+    const p=document.createElement('span'); p.className='confetti-piece';
+    p.style.left = Math.random()*100+'%';
+    p.style.background = colors[i%colors.length];
+    p.style.animationDelay = (Math.random()*0.3)+'s';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    layer.appendChild(p);
+  }
+}
+</script>
+
+<script>
+/* ---------------- DOWNLOAD: IMAGE ---------------- */
+function downloadImage(){
+  STATE.finalCanvas.toBlob(blob=>{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `lumora-photoboth-${Date.now()}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }, 'image/png');
+}
+
+/* ---------------- DOWNLOAD: GIF ---------------- */
+let _gifWorkerUrl = null;
+async function ensureGifWorker(){
+  if(_gifWorkerUrl) return _gifWorkerUrl;
+  const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+  const text = await resp.text();
+  const blob = new Blob([text], {type:'application/javascript'});
+  _gifWorkerUrl = URL.createObjectURL(blob);
+  return _gifWorkerUrl;
+}
+async function downloadGif(){
+  if(STATE.busy) return;
+  const btn = $('#btnDownloadGif');
+  btn.dataset.loading='1'; btn.disabled=true;
+  try{
+    STATE.busy = true;
+    const workerScript = await ensureGifWorker();
+    const gif = new GIF({ workers:2, quality:10, width:CAPTURE_SIZE, height:CAPTURE_SIZE, workerScript });
+    STATE.shots.forEach(shot=> gif.addFrame(shot.canvas, {delay:650}) );
+    gif.on('finished', blob=>{
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `lumora-photoboth-${Date.now()}.gif`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      btn.dataset.loading='0'; btn.disabled=false; STATE.busy=false;
+    });
+    gif.render();
+  }catch(err){
+    console.error(err);
+    btn.dataset.loading='0'; btn.disabled=false; STATE.busy=false;
+    alert('Gagal bikin GIF. Coba lagi ya.');
+  }
+}
+
+/* ---------------- QR CODE ---------------- */
+function isSupabaseConfigured(){
+  return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+}
+function openQrModal(){
+  $('#qrModal').classList.remove('hidden');
+  $('#qrCodeContainer').innerHTML = '';
+  if(!isSupabaseConfigured()){
+    $('#qrStatusText').textContent = 'Fitur QR butuh storage publik. Isi SUPABASE_CONFIG (url & anonKey) di bagian atas kode, lalu siapkan bucket publik bernama "'+SUPABASE_CONFIG.bucket+'".';
+    return;
+  }
+  uploadAndShowQr();
+}
+async function uploadAndShowQr(){
+  $('#qrStatusText').textContent = 'Mengunggah foto...';
+  try{
+    const blob = await new Promise(res=> STATE.finalCanvas.toBlob(res,'image/png') );
+    const filename = `strip-${Date.now()}.png`;
+    const uploadUrl = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.bucket}/${filename}`;
+    const resp = await fetch(uploadUrl, {
+      method:'POST',
+      headers:{ 'Authorization':`Bearer ${SUPABASE_CONFIG.anonKey}`, 'apikey':SUPABASE_CONFIG.anonKey, 'Content-Type':'image/png' },
+      body: blob
+    });
+    if(!resp.ok) throw new Error('Upload gagal ('+resp.status+')');
+    const publicUrl = `${SUPABASE_CONFIG.url}/storage/v1/object/public/${SUPABASE_CONFIG.bucket}/${filename}`;
+    new QRCode($('#qrCodeContainer'), { text: publicUrl, width:200, height:200, colorDark:'#2D1B4E', colorLight:'#ffffff' });
+    $('#qrStatusText').textContent = 'Scan buat download fotonya 📲';
+  }catch(err){
+    console.error(err);
+    $('#qrStatusText').textContent = 'Gagal upload. Cek koneksi & konfigurasi Supabase di kode, lalu coba lagi.';
+  }
+}
+
+/* ---------------- INIT ---------------- */
+function init(){
+  renderCountChips();
+  renderLayoutChips();
+  renderFrameTabs();
+  renderFrameGrid();
+  renderFilterChips();
+  goScreen('welcome');
+
+  $('#btnCloseQR').onclick = ()=> $('#qrModal').classList.add('hidden');
+  const retryBtn = document.getElementById('btnRetryCam');
+  if(retryBtn) retryBtn.onclick = ()=> attachStream($('#liveVideo'));
+
+  window.lucide && lucide.createIcons();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+
+
+
+</body>
+</html>
